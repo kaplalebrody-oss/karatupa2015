@@ -2,41 +2,118 @@
 <html lang="id">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#102b46"><title>KARATUPA 2015</title>
-<link rel="stylesheet" href="style.css">
+<meta name="theme-color" content="#102b46">
+<title>KARATUPA 2015 | Satu Kampung, Satu Keluarga</title>
+<style>
+:root{--navy:#102b46;--blue:#1d527a;--gold:#e5b85c;--ink:#172536;--muted:#68788a;--paper:#f3f6f9;--line:#e1e8ef;--white:#fff;--green:#26724c}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper);line-height:1.55}
+header{background:linear-gradient(125deg,#0b2239,#1a5276);color:white;padding:20px max(20px,calc((100% - 1120px)/2)) 76px}
+nav{max-width:1120px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{display:flex;align-items:center;gap:11px;font-weight:850;letter-spacing:.4px}.mark{height:44px;width:44px;border:2px solid var(--gold);border-radius:13px;display:grid;place-items:center;color:var(--gold);font-size:22px}nav a{color:#e8f0f6;text-decoration:none;margin-left:18px;font-size:14px}nav a:hover{color:var(--gold)}
+.hero{max-width:1120px;margin:58px auto 0;display:grid;grid-template-columns:1.3fr .7fr;gap:36px;align-items:center}.eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:800;color:var(--gold)}h1{font-size:clamp(38px,6vw,64px);line-height:1.06;margin:13px 0}.hero p{max-width:650px;color:#d8e5ee;font-size:17px}.hero-box{border:1px solid #ffffff30;background:#ffffff12;border-radius:22px;padding:25px}.hero-box strong{font-size:38px;color:var(--gold);display:block}.hero-box span{color:#d8e5ee;font-size:14px}
+.btn{display:inline-block;padding:12px 18px;border:0;border-radius:10px;background:var(--gold);color:#172536;font-weight:800;text-decoration:none;cursor:pointer;font:inherit;font-weight:800}.btn.alt{background:white;color:var(--navy);margin-left:8px}
+main{max-width:1120px;margin:-30px auto 55px;padding:0 20px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.stat,.panel,.tile{background:white;border:1px solid var(--line);border-radius:16px;padding:21px;box-shadow:0 8px 25px #102b4608}.stat small{color:var(--muted)}.stat b{display:block;font-size:29px;color:var(--navy);margin-top:3px}
+section{margin-top:40px}.section-title{margin-bottom:15px}.section-title h2{margin:0;color:var(--navy);font-size:27px}.section-title p{margin:4px 0;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.tile .ico{font-size:26px}.tile h3,.panel h3{margin:8px 0;color:var(--navy)}.tile p,.panel p{margin:0;color:var(--muted);font-size:14px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:grid;gap:5px}.field.full{grid-column:1/-1}label{font-size:13px;font-weight:750;color:#34485c}input,select,textarea{width:100%;padding:11px 12px;border:1px solid #d4dfe8;border-radius:9px;font:inherit;background:#fff;color:var(--ink)}input:focus,select:focus{outline:2px solid #9bc1dc;border-color:#6597b7}.consent{display:flex;align-items:flex-start;gap:9px;font-size:13px;color:#46586a}.consent input{width:auto;margin-top:4px}.notice{padding:12px;border-radius:10px;background:#fff8e8;border:1px solid #f0dfb8;color:#69552c;font-size:13px;margin:12px 0}.success{color:var(--green);font-weight:750}.activity{padding:13px 0;border-bottom:1px solid var(--line)}.activity:last-child{border:0}.activity b{display:block;color:var(--navy)}.activity small{color:var(--muted)}
+footer{background:#0b2239;color:#d8e5ee;text-align:center;padding:27px 20px;font-size:13px}footer b{color:var(--gold)}
+@media(max-width:760px){nav>div:last-child{display:none}.hero{grid-template-columns:1fr;margin-top:40px}.hero-box{max-width:430px}.stats,.tiles,.split{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.section-title h2{font-size:24px}}
+</style>
 </head>
 <body>
-<header class="site-header">
-  <nav class="nav wrap"><a class="brand" href="#"><span class="brand-mark">K</span><span>KARATUPA 2015<small>Komunitas Alumni Satu Kampung</small></span></a>
-  <div class="navlinks"><a href="#profil">Profil</a><a href="#sensus">Sensus</a><a href="#kegiatan">Kegiatan</a><a href="#kontak">Kontak</a><button id="adminOpen" class="nav-admin">Login Pengurus</button></div>
-  </nav>
-  <div class="hero wrap"><div><span class="eyebrow">ALUMNI SMA • ANGKATAN 2015</span><h1>Satu kampung,<br>satu keluarga.</h1><p>Wadah silaturahmi lulusan SMA angkatan 2015 dari berbagai sekolah yang berasal dari kampung yang sama. Tetap terhubung, saling mendukung, dan tumbuh bersama.</p><a class="button gold" href="#sensus">Isi Sensus Anggota</a></div><aside class="hero-card"><span class="eyebrow">KARATUPA 2015</span><strong>2015</strong><p>Berbeda sekolah, satu asal, tetap bersaudara.</p></aside></div>
+<header>
+<nav><div class="brand"><div class="mark">K</div><div>KARATUPA 2015<br><small style="font-weight:500;color:#c8d9e6">Komunitas Alumni Satu Kampung</small></div></div>
+<div><a href="#profil">Profil</a><a href="#anggota">Anggota</a><a href="#sensus">Sensus</a><a href="#kegiatan">Kegiatan</a></div></nav>
+<div class="hero"><div><div class="eyebrow">Komunitas alumni • Angkatan 2015</div><h1>Satu kampung,<br>satu keluarga.</h1><p>Wadah silaturahmi lulusan SMA angkatan 2015 yang berasal dari kampung yang sama, dari berbagai sekolah. Tetap terhubung, saling mendukung, dan tumbuh bersama.</p><a class="btn" href="#sensus">Isi Sensus Anggota</a><a class="btn alt" href="#profil">Tentang Kami</a></div>
+<div class="hero-box"><div class="eyebrow">KARATUPA 2015</div><strong>2015</strong><span>Berbeda sekolah, satu asal, tetap bersaudara.</span></div></div>
 </header>
-<main class="wrap">
-  <section class="stats"><article><small>Anggota terdata</small><b id="memberCount">—</b><small>Jumlah data yang sudah disetujui pengurus</small></article><article><small>Angkatan</small><b>2015</b><small>Lulusan berbagai SMA</small></article><article><small>Ikatan</small><b>Satu kampung</b><small>Satu keluarga besar</small></article></section>
-  <section id="profil" class="section"><div class="section-heading"><h2>Tentang KARATUPA 2015</h2><p>Mengenal komunitas dan tujuan kebersamaan.</p></div><div class="panel"><p><b>KARATUPA 2015</b> merupakan organisasi/komunitas bagi lulusan SMA angkatan 2015 yang berasal dari kampung yang sama, meskipun menempuh pendidikan di sekolah yang berbeda. Website ini menjadi pusat informasi organisasi, pendataan anggota, publikasi kegiatan, dan dokumentasi kebersamaan.</p></div></section>
-  <section class="section"><div class="section-heading"><h2>Ruang kebersamaan</h2><p>Semua informasi komunitas dalam satu tempat.</p></div><div class="feature-grid"><article class="panel"><span class="emoji">👥</span><h3>Sensus anggota</h3><p>Anggota dapat mengisi data tanpa membuat akun.</p></article><article class="panel"><span class="emoji">📊</span><h3>Dashboard pengurus</h3><p>Pengurus mengelola dan mengekspor data sensus.</p></article><article class="panel"><span class="emoji">📷</span><h3>Kegiatan</h3><p>Ruang untuk agenda, berita, dan dokumentasi alumni.</p></article></div></section>
-  <section id="sensus" class="section"><div class="section-heading"><h2>Sensus anggota</h2><p>Isi data dengan benar. Kolom bertanda * wajib diisi.</p></div><div class="two-col">
-    <form id="censusForm" class="panel form-panel">
-      <div class="privacy-note"><b>Perlindungan data:</b> Data sensus hanya untuk administrasi internal KARATUPA 2015. Nomor WhatsApp, status pernikahan, dan foto tidak ditampilkan kepada publik. Pengurus yang berwenang dapat mengaksesnya.</div>
-      <label>Nama lengkap *<input name="full_name" required maxlength="100" autocomplete="name"></label>
-      <label>Domisili sekarang *<input name="domicile" required maxlength="100" placeholder="Kota/kabupaten"></label>
-      <label>Pekerjaan *<select name="occupation" required><option value="">Pilih pekerjaan</option><option>Pelajar/Mahasiswa</option><option>ASN/Pegawai pemerintah</option><option>Karyawan swasta</option><option>Wiraswasta</option><option>Profesional</option><option>Belum bekerja</option><option>Lainnya</option></select></label>
-      <label>Status pernikahan *<select name="marital_status" required><option value="">Pilih status</option><option>Belum menikah</option><option>Menikah</option><option>Memilih tidak menjawab</option></select></label>
-      <label>Nomor WhatsApp *<input name="whatsapp" required maxlength="24" inputmode="tel" placeholder="08xxxxxxxxxx"></label>
-      <label>Foto anggota (opsional)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"><small>Format JPG, PNG, atau WebP; maksimal 3 MB.</small></label>
-      <label class="check"><input name="consent" type="checkbox" required><span>Saya menyatakan data ini benar dan menyetujui penggunaannya untuk pendataan internal KARATUPA 2015. Saya memahami data pribadi saya hanya dapat diakses pengurus yang berwenang.</span></label>
-      <button class="button gold" type="submit">Kirim data sensus</button><p id="formMessage" class="form-message" role="status"></p>
-    </form>
-    <aside class="panel"><h3>Mengapa sensus ini penting?</h3><p>Pendataan membantu pengurus memperbarui daftar anggota, mengetahui sebaran domisili dan pekerjaan secara umum, serta memudahkan koordinasi kegiatan.</p><ul class="simple-list"><li>Anggota tidak perlu membuat akun.</li><li>Data masuk ke database pusat setelah website dikonfigurasi.</li><li>Pengurus login untuk melihat dan mengelola data.</li><li>Anggota dapat menghubungi pengurus untuk koreksi atau permintaan penghapusan data.</li></ul><div class="privacy-note">Jangan mengirim NIK, nomor KK, alamat rumah lengkap, atau dokumen identitas.</div></aside>
-  </div></section>
-  <section id="kegiatan" class="section"><div class="section-heading"><h2>Kegiatan & dokumentasi</h2><p>Contoh ruang publikasi kegiatan komunitas.</p></div><div class="feature-grid"><article class="panel"><h3>Silaturahmi alumni</h3><p>Agenda pertemuan dan mempererat hubungan sesama anggota.</p></article><article class="panel"><h3>Kegiatan sosial</h3><p>Informasi kegiatan kepedulian dan kontribusi untuk kampung.</p></article><article class="panel"><h3>Dokumentasi bersama</h3><p>Galeri foto dan cerita kegiatan yang dikelola pengurus.</p></article></div></section>
-  <section id="kontak" class="section"><div class="panel"><h2>Kontak pengurus</h2><p>Kontak resmi pengurus dapat ditambahkan setelah kanal komunikasi organisasi ditentukan.</p></div></section>
-  <section id="admin" class="section admin-section" hidden><div class="section-heading"><h2>Dashboard pengurus</h2><p>Area terbatas untuk pengurus KARATUPA 2015.</p></div><div class="panel">
-    <div id="loginPanel"><h3>Login pengurus</h3><form id="loginForm"><label>Email pengurus<input name="email" type="email" required autocomplete="username"></label><label>Password<input name="password" type="password" required autocomplete="current-password"></label><button class="button gold">Login</button><p id="loginMessage" class="form-message"></p></form></div>
-    <div id="dashboardPanel" hidden><div class="dashboard-top"><div><h3>Data sensus anggota</h3><p id="adminSummary">Memuat data…</p></div><div class="actions"><button id="exportCsv" class="button outline">Ekspor CSV</button><button id="logout" class="button dark">Keluar</button></div></div><div class="table-wrap"><table><thead><tr><th>Nama</th><th>Domisili</th><th>Pekerjaan</th><th>Status</th><th>WhatsApp</th><th>Tanggal</th><th>Aksi</th></tr></thead><tbody id="memberRows"></tbody></table></div><p class="hint">Foto tersimpan di penyimpanan privat. Pengurus dapat mengelola data dari dashboard ini. Hapus data jika anggota meminta penghapusan.</p></div>
-  </div></section>
-</main>
-<footer><b>KARATUPA 2015</b><br>Berbeda sekolah, satu asal, tetap bersaudara.<br><small>Website komunitas • 2026</small></footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script>
+<main>
+<div class="stats"><div class="stat"><small>Database sensus</small><b id="total">Siap</b><small>Terhubung ke Supabase</small></div><div class="stat"><small>Angkatan</small><b>2015</b><small>Lulusan berbagai SMA</small></div><div class="stat"><small>Ikatan</small><b>Satu kampung</b><small>Satu keluarga besar</small></div></div>
+<section id="profil"><div class="section-title"><h2>Tentang KARATUPA 2015</h2><p>Mengenal komunitas dan tujuan kebersamaan.</p></div><div class="panel"><p><b>KARATUPA 2015</b> merupakan organisasi/komunitas bagi lulusan SMA angkatan 2015 yang berasal dari kampung yang sama, meskipun menempuh pendidikan di sekolah yang berbeda. Website ini menjadi pusat informasi profil organisasi, pendataan anggota, publikasi kegiatan, dan dokumentasi kebersamaan.</p></div></section>
+<section><div class="section-title"><h2>Ruang kebersamaan</h2><p>Fitur utama website komunitas.</p></div><div class="tiles"><div class="tile"><div class="ico">👥</div><h3>Data anggota</h3><p>Pendataan anggota dengan akses informasi pribadi yang dibatasi untuk pengurus.</p></div><div class="tile"><div class="ico">📊</div><h3>Dashboard sensus</h3><p>Ringkasan jumlah anggota dan statistik domisili serta pekerjaan.</p></div><div class="tile"><div class="ico">📷</div><h3>Kegiatan</h3><p>Informasi agenda, kabar organisasi, dan dokumentasi kegiatan alumni.</p></div></div></section>
+<section id="sensus"><div class="section-title"><h2>Sensus anggota KARATUPA 2015</h2><p>Mohon isi data dengan benar. Kolom bertanda * wajib diisi.</p></div><div class="split">
+<div class="panel"><h3>Formulir pendataan anggota</h3><div class="notice"><b>Privasi:</b> Nomor WhatsApp, status pernikahan, dan foto merupakan data pribadi. Pada versi final, data ini hanya dapat diakses pengurus yang diberi wewenang. Isi hanya jika setuju.</div>
+<form id="form"><div class="formgrid">
+<div class="field full"><label for="name">Nama lengkap *</label><input id="name" required maxlength="100" autocomplete="name" placeholder="Nama lengkap"></div>
+<div class="field"><label for="city">Domisili sekarang *</label><input id="city" required maxlength="100" placeholder="Kota/kabupaten"></div>
+<div class="field"><label for="job">Pekerjaan *</label><select id="job" required><option value="">Pilih pekerjaan</option><option>Pelajar/Mahasiswa</option><option>ASN/Pegawai pemerintah</option><option>Karyawan swasta</option><option>Wiraswasta</option><option>Profesional</option><option>Belum bekerja</option><option>Lainnya</option></select></div>
+<div class="field"><label for="marital">Status pernikahan *</label><select id="marital" required><option value="">Pilih status</option><option>Belum menikah</option><option>Menikah</option><option>Lainnya / memilih tidak menjawab</option></select></div>
+<div class="field"><label for="wa">Nomor WhatsApp *</label><input id="wa" required maxlength="20" inputmode="tel" placeholder="08xxxxxxxxxx"></div>
+<div class="field full"><label for="photo">Foto anggota (opsional)</label><input id="photo" type="file" accept="image/*"><small class="hint">Fitur unggah foto belum diaktifkan. Foto yang dipilih tidak akan dikirim ke database.</small></div>
+</div>
+<label class="consent"><input type="checkbox" id="consent" required><span>Saya menyatakan data yang saya isi benar dan menyetujui penggunaannya untuk pendataan internal KARATUPA 2015. Saya memahami data pribadi hanya boleh diakses pengurus berwenang.</span></label>
+<button class="btn" type="submit">Kirim data sensus</button><p id="message" class="success" role="status"></p></form></div>
+<div class="panel"><h3>Informasi sensus</h3><p>Pendataan ini membantu pengurus memperbarui daftar anggota, mengetahui domisili dan pekerjaan secara umum, serta memudahkan koordinasi kegiatan.</p><div class="activity"><b>Data identitas</b><small>Nama lengkap anggota.</small></div><div class="activity"><b>Data domisili & pekerjaan</b><small>Untuk gambaran sebaran anggota dan kebutuhan kegiatan.</small></div><div class="activity"><b>Kontak & foto</b><small>Untuk komunikasi internal dan direktori anggota dengan persetujuan.</small></div><div class="notice">Jangan mengirim NIK, nomor KK, alamat rumah lengkap, atau dokumen identitas. Pengurus perlu menetapkan siapa yang boleh mengakses data dan berapa lama data disimpan.</div></div>
+</div></section>
+<section id="anggota"><div class="section-title"><h2>Direktori anggota</h2><p>Direktori publik nantinya hanya menampilkan informasi yang disetujui anggota.</p></div><div class="panel"><p>Versi awal ini belum menampilkan daftar nama atau nomor kontak anggota. Setelah database dan persetujuan anggota diatur, direktori dapat menampilkan nama serta domisili secara terbatas sesuai pilihan privasi masing-masing.</p></div></section>
+<section id="kegiatan"><div class="section-title"><h2>Kegiatan & dokumentasi</h2><p>Ruang berbagi kabar dan cerita komunitas.</p></div><div class="panel"><div class="activity"><b>Silaturahmi alumni</b><small>Agenda pertemuan dan mempererat hubungan sesama anggota.</small></div><div class="activity"><b>Kegiatan sosial</b><small>Informasi kegiatan kepedulian dan kontribusi untuk kampung.</small></div><div class="activity"><b>Dokumentasi bersama</b><small>Galeri foto dan cerita kegiatan yang dikelola pengurus.</small></div><p style="margin-top:12px">Konten ini adalah contoh awal dan dapat diganti dengan kegiatan resmi.</p></div></section>
+<section id="kontak"><div class="panel"><h3>Kontak pengurus</h3><p>Informasi kontak resmi pengurus dapat ditambahkan setelah nomor atau kanal komunikasi organisasi ditentukan.</p></div></section>
+</main><footer><b>KARATUPA 2015</b><br>Berbeda sekolah, satu asal, tetap bersaudara.<br><span style="opacity:.7">Prototipe website • 2026</span></footer>
+<script>
+// Konfigurasi Supabase KARATUPA 2015.
+// Publishable key memang boleh digunakan pada frontend; jangan pernah masukkan secret/service_role key.
+const SUPABASE_URL = 'https://fqdfcibxoaqdlvioojmw.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_zf1qw5XMozZkYdV-wfMa8A_30ahvPmh';
+
+const form = document.getElementById('form');
+const message = document.getElementById('message');
+const submitButton = form.querySelector('button[type="submit"]');
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  message.textContent = '';
+  message.className = 'success';
+
+  // File foto belum disimpan ke Supabase Storage pada tahap ini.
+  const photo = document.getElementById('photo');
+  if (photo.files && photo.files.length > 0) {
+    message.textContent = 'Fitur unggah foto belum tersedia. Hapus pilihan foto, lalu kirim ulang data sensus.';
+    message.className = '';
+    photo.focus();
+    return;
+  }
+
+  const entry = {
+    nama_lengkap: document.getElementById('name').value.trim(),
+    domisili: document.getElementById('city').value.trim(),
+    pekerjaan: document.getElementById('job').value,
+    status_pernikahan: document.getElementById('marital').value,
+    nomor_whatsapp: document.getElementById('wa').value.trim()
+  };
+
+  submitButton.disabled = true;
+  submitButton.textContent = 'Mengirim...';
+
+  try {
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/anggota`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_PUBLISHABLE_KEY,
+        'Authorization': `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+        'Prefer': 'return=minimal'
+      },
+      body: JSON.stringify(entry)
+    });
+
+    if (!response.ok) {
+      let detail = '';
+      try {
+        const error = await response.json();
+        detail = error.message || error.details || error.hint || '';
+      } catch (_) {}
+      throw new Error(detail || `Permintaan gagal (HTTP ${response.status}).`);
+    }
+
+    message.textContent = 'Terima kasih! Data sensus berhasil dikirim dan tersimpan di database KARATUPA 2015.';
+    form.reset();
+  } catch (error) {
+    console.error('Supabase submission error:', error);
+    message.textContent = `Data belum berhasil dikirim. ${error.message} Silakan coba lagi atau hubungi pengurus.`;
+    message.className = '';
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = 'Kirim data sensus';
+  }
+});
+</script>
 </body></html>
