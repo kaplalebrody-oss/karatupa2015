@@ -397,4 +397,386 @@
           headers: {
             "Content-Type": "application/json",
             "apikey": SUPABASE_PUBLISHABLE_KEY,
-            "Authorization": `Bearer $
+            "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+            "Prefer": "return=minimal"
+          },
+          body: JSON.stringify(memberData)
+        });
+        if (!response.ok) {
+          const errorText = await response.text();
+          throw new Error(errorText || "Data belum berhasil dikirim.");
+        }
+        memberForm.reset();
+        showMessage("formMessage", "Terima kasih. Data anggota berhasil dikirim.", "success");
+      } catch (error) {
+        console.error("Gagal mengirim data anggota:", error);
+        showMessage("formMessage", "Data belum berhasil dikirim. Silakan coba lagi atau hubungi pengurus.", "error");
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "Kirim Data Anggota";
+      }
+    });
+
+    async function getSignedPhotoUrl(path) {
+      const { data, error } = await db.storage.from(BUCKET_NAME).createSignedUrl(path, 3600);
+      if (error) throw error;
+      return data.signedUrl;
+    }
+
+    async function loadPublicGallery() {
+      const target = $("publicGallery");
+      try {
+        const { data, error } = await db
+          .from("foto_kegiatan")
+          .select("id,judul,keterangan,tanggal_kegiatan,storage_path")
+          .eq("status", "approved")
+          .order("tanggal_kegiatan", { ascending: false, nullsFirst: false })
+          .order("created_at", { ascending: false });
+        if (error) throw error;
+        if (!data || data.length === 0) {
+          target.innerHTML = '<div class="empty-state">Belum ada foto kegiatan yang dipublikasikan.</div>';
+          return;
+        }
+        const cards = await Promise.all(data.map(async (photo) => {
+          const url = await getSignedPhotoUrl(photo.storage_path);
+          return `
+            <article class="photo-card">
+              <img src="${escapeHtml(url)}" alt="${escapeHtml(photo.judul)}" loading="lazy">
+              <div class="photo-info">
+                ${photo.tanggal_kegiatan ? `<span class="photo-date">${escapeHtml(formatDate(photo.tanggal_kegiatan))}</span>` : ""}
+                <h3>${escapeHtml(photo.judul)}</h3>
+                ${photo.keterangan ? `<p>${escapeHtml(photo.keterangan)}</p>` : ""}
+              </div>
+            </article>`;
+        }));
+        target.innerHTML = cards.join("");
+      } catch (error) {
+        console.error("Gagal memuat galeri:", error);
+        target.innerHTML = '<div class="empty-state">Galeri belum dapat dimuat. Silakan coba beberapa saat lagi.</div>';
+      }
+    }
+
+    function setAuthPanels(isLoggedIn) {
+      $("authPanel").classList.toggle("hidden", isLoggedIn);
+      $("accountPanel").classList.toggle("hidden", !isLoggedIn);
+    }
+
+    async function refreshAccount() {
+      if (!db) return;
+      const { data: sessionData } = await db.auth.getSession();
+      const user = sessionData.session?.user;
+      if (!user) {
+        setAuthPanels(false);
+        return;
+      }
+
+      setAuthPanels(true);
+      $("accountEmail").textContent = user.email || "";
+      $("accountStatus").textContent = "Memeriksa status akun...";
+      $("uploaderPanel").classList.add("hidden");
+      $("adminDashboard").classList.add("hidden");
+      $("myUploadsPanel").classList.add("hidden");
+
+      const { data: profile, error } = await db
+        .from("pengelola")
+        .select("id,email,role,status")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (error || !profile) {
+        $("accountTitle").textContent = "Status akun belum tersedia";
+        showMessage("accountStatus", "Akun login ditemukan, tetapi data pengelola belum dapat dibaca. Hubungi admin.", "error");
+        return;
+      }
+
+      if (profile.role === "admin" && profile.status === "approved") {
+        $("accountTitle").textContent = "Dashboard Admin Utama";
+        showMessage("accountStatus", "Akun admin aktif. Kamu dapat menyetujui pengelola dan foto.", "success");
+        $("adminDashboard").classList.remove("hidden");
+        await loadAdminDashboard();
+      } else if (profile.status === "approved") {
+        $("accountTitle").textContent = "Area Pengelola";
+        showMessage("accountStatus", "Akun pengelola sudah disetujui. Kamu dapat mengunggah foto kegiatan.", "success");
+        $("uploaderPanel").classList.remove("hidden");
+        $("myUploadsPanel").classList.remove("hidden");
+        await loadMyUploads(user.id);
+      } else if (profile.status === "rejected") {
+        $("accountTitle").textContent = "Pendaftaran tidak disetujui";
+        showMessage("accountStatus", "Pendaftaran akun pengelola belum disetujui admin. Hubungi pengurus untuk informasi lebih lanjut.", "error");
+      } else {
+        $("accountTitle").textContent = "Menunggu persetujuan admin";
+        showMessage("accountStatus", "Pendaftaran berhasil. Akunmu masih menunggu persetujuan admin dan belum bisa mengunggah foto.", "info");
+      }
+    }
+
+    async function loadAdminDashboard() {
+      await Promise.all([loadManagerList(), loadPendingPhotos(), loadAllPhotos()]);
+    }
+
+    async function loadManagerList() {
+      const target = $("managerList");
+      const { data, error } = await db
+        .from("pengelola")
+        .select("id,email,role,status,created_at")
+        .neq("role", "admin")
+        .order("created_at", { ascending: false });
+      if (error) {
+        target.innerHTML = '<div class="empty-state">Data pengelola tidak dapat dimuat.</div>';
+        console.error(error);
+        return;
+      }
+      const pending = (data || []).filter((item) => item.status === "pending");
+      if (!pending.length) {
+        target.innerHTML = '<div class="empty-state">Tidak ada pendaftaran yang menunggu persetujuan.</div>';
+        return;
+      }
+      target.innerHTML = pending.map((item) => `
+        <div class="admin-item">
+          <strong>${escapeHtml(item.email || "Email tidak tersedia")}</strong>
+          <p><span class="status-pill">Menunggu persetujuan</span></p>
+          <div class="admin-actions">
+            <button class="button" type="button" data-manager-approve="${escapeHtml(item.id)}">Setujui</button>
+            <button class="button danger" type="button" data-manager-reject="${escapeHtml(item.id)}">Tolak</button>
+          </div>
+        </div>`).join("");
+    }
+
+    async function updateManagerStatus(id, status) {
+      const { error } = await db.from("pengelola").update({ status }).eq("id", id);
+      if (error) {
+        alert("Status akun gagal diperbarui: " + error.message);
+        return;
+      }
+      await loadManagerList();
+    }
+
+    async function loadPendingPhotos() {
+      const target = $("pendingPhotoList");
+      const { data, error } = await db
+        .from("foto_kegiatan")
+        .select("id,judul,keterangan,tanggal_kegiatan,storage_path,uploader_id,created_at")
+        .eq("status", "pending")
+        .order("created_at", { ascending: true });
+      if (error) {
+        target.innerHTML = '<div class="empty-state">Foto menunggu persetujuan tidak dapat dimuat.</div>';
+        console.error(error);
+        return;
+      }
+      if (!data || !data.length) {
+        target.innerHTML = '<div class="empty-state">Tidak ada foto yang menunggu persetujuan.</div>';
+        return;
+      }
+      const items = await Promise.all(data.map(async (photo) => {
+        let image = "";
+        try { image = await getSignedPhotoUrl(photo.storage_path); } catch (e) { console.warn(e); }
+        return `
+          <div class="admin-item">
+            ${image ? `<img src="${escapeHtml(image)}" alt="" style="width:100%;max-height:180px;object-fit:cover;border-radius:8px;margin-bottom:8px">` : ""}
+            <strong>${escapeHtml(photo.judul)}</strong>
+            <p>${escapeHtml(photo.keterangan || "Tanpa keterangan")}</p>
+            <p>${escapeHtml(formatDate(photo.tanggal_kegiatan))}</p>
+            <div class="admin-actions">
+              <button class="button" type="button" data-photo-approve="${escapeHtml(photo.id)}">Setujui</button>
+              <button class="button danger" type="button" data-photo-reject="${escapeHtml(photo.id)}">Tolak</button>
+            </div>
+          </div>`;
+      }));
+      target.innerHTML = items.join("");
+    }
+
+    async function loadAllPhotos() {
+      const target = $("allPhotoList");
+      const { data, error } = await db
+        .from("foto_kegiatan")
+        .select("id,judul,status,tanggal_kegiatan,storage_path")
+        .order("created_at", { ascending: false })
+        .limit(50);
+      if (error) {
+        target.innerHTML = '<div class="empty-state">Daftar foto tidak dapat dimuat.</div>';
+        console.error(error);
+        return;
+      }
+      if (!data || !data.length) {
+        target.innerHTML = '<div class="empty-state">Belum ada foto yang diunggah.</div>';
+        return;
+      }
+      target.innerHTML = data.map((photo) => `
+        <div class="admin-item">
+          <strong>${escapeHtml(photo.judul)}</strong>
+          <p>Status: <span class="status-pill">${escapeHtml(photo.status)}</span> ${escapeHtml(formatDate(photo.tanggal_kegiatan))}</p>
+          <div class="admin-actions">
+            ${photo.status !== "approved" ? `<button class="button" type="button" data-photo-approve="${escapeHtml(photo.id)}">Setujui</button>` : ""}
+            <button class="button danger" type="button" data-photo-delete="${escapeHtml(photo.id)}" data-photo-path="${escapeHtml(photo.storage_path)}">Hapus</button>
+          </div>
+        </div>`).join("");
+    }
+
+    async function updatePhotoStatus(id, status) {
+      const { error } = await db.from("foto_kegiatan").update({ status }).eq("id", id);
+      if (error) {
+        alert("Status foto gagal diperbarui: " + error.message);
+        return;
+      }
+      await Promise.all([loadPendingPhotos(), loadAllPhotos(), loadPublicGallery()]);
+    }
+
+    async function deletePhoto(id, path) {
+      if (!confirm("Yakin ingin menghapus foto ini?")) return;
+      const { error: storageError } = await db.storage.from(BUCKET_NAME).remove([path]);
+      if (storageError) {
+        alert("File foto gagal dihapus: " + storageError.message);
+        return;
+      }
+      const { error } = await db.from("foto_kegiatan").delete().eq("id", id);
+      if (error) {
+        alert("File foto sudah dihapus, tetapi data galeri gagal dihapus: " + error.message);
+        return;
+      }
+      await Promise.all([loadPendingPhotos(), loadAllPhotos(), loadPublicGallery()]);
+    }
+
+    async function loadMyUploads(userId) {
+      const target = $("myUploadsList");
+      const { data, error } = await db
+        .from("foto_kegiatan")
+        .select("judul,status,tanggal_kegiatan,created_at")
+        .eq("uploader_id", userId)
+        .order("created_at", { ascending: false });
+      if (error) {
+        target.innerHTML = '<div class="empty-state">Status foto belum dapat dimuat.</div>';
+        return;
+      }
+      if (!data || !data.length) {
+        target.innerHTML = '<div class="empty-state">Kamu belum mengunggah foto.</div>';
+        return;
+      }
+      target.innerHTML = data.map((photo) => `
+        <div class="admin-item">
+          <strong>${escapeHtml(photo.judul)}</strong>
+          <p>Status: <span class="status-pill">${escapeHtml(photo.status)}</span> ${escapeHtml(formatDate(photo.tanggal_kegiatan))}</p>
+        </div>`).join("");
+    }
+
+    $("loginForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!db) return showMessage("loginMessage", "Pustaka Supabase belum berhasil dimuat. Periksa koneksi internet.", "error");
+      const button = $("loginButton");
+      button.disabled = true;
+      showMessage("loginMessage", "Sedang masuk...", "info");
+      const { error } = await db.auth.signInWithPassword({
+        email: $("loginEmail").value.trim(),
+        password: $("loginPassword").value
+      });
+      button.disabled = false;
+      if (error) return showMessage("loginMessage", "Login gagal: " + error.message, "error");
+      $("loginForm").reset();
+      showMessage("loginMessage", "Login berhasil.", "success");
+      await refreshAccount();
+    });
+
+    $("signupForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!db) return showMessage("signupMessage", "Pustaka Supabase belum berhasil dimuat. Periksa koneksi internet.", "error");
+      const button = $("signupButton");
+      button.disabled = true;
+      showMessage("signupMessage", "Sedang mendaftarkan akun...", "info");
+      const { data, error } = await db.auth.signUp({
+        email: $("signupEmail").value.trim(),
+        password: $("signupPassword").value
+      });
+      button.disabled = false;
+      if (error) return showMessage("signupMessage", "Pendaftaran gagal: " + error.message, "error");
+      $("signupForm").reset();
+      if (data.session) {
+        showMessage("signupMessage", "Pendaftaran berhasil. Akun menunggu persetujuan admin.", "success");
+        await refreshAccount();
+      } else {
+        showMessage("signupMessage", "Pendaftaran berhasil. Periksa email untuk konfirmasi akun. Setelah itu, login dan tunggu persetujuan admin.", "success");
+      }
+    });
+
+    $("logoutButton").addEventListener("click", async () => {
+      const { error } = await db.auth.signOut();
+      if (error) alert("Gagal keluar: " + error.message);
+      await refreshAccount();
+    });
+
+    $("uploadForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = $("uploadButton");
+      const file = $("photoFile").files[0];
+      if (!file) return showMessage("uploadMessage", "Pilih foto terlebih dahulu.", "error");
+      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+        return showMessage("uploadMessage", "Format foto harus JPG, PNG, atau WebP.", "error");
+      }
+      if (file.size > 8 * 1024 * 1024) {
+        return showMessage("uploadMessage", "Ukuran foto maksimal 8 MB.", "error");
+      }
+
+      button.disabled = true;
+      showMessage("uploadMessage", "Mengunggah foto...", "info");
+      const { data: sessionData } = await db.auth.getSession();
+      const user = sessionData.session?.user;
+      if (!user) {
+        button.disabled = false;
+        return showMessage("uploadMessage", "Sesi login berakhir. Silakan login kembali.", "error");
+      }
+
+      const safeName = file.name.toLowerCase().replace(/[^a-z0-9._-]/g, "-").slice(-80);
+      const path = `${user.id}/${crypto.randomUUID()}-${safeName}`;
+      const { error: uploadError } = await db.storage.from(BUCKET_NAME).upload(path, file, {
+        contentType: file.type,
+        upsert: false
+      });
+
+      if (uploadError) {
+        button.disabled = false;
+        return showMessage("uploadMessage", "Upload gagal: " + uploadError.message, "error");
+      }
+
+      const record = {
+        uploader_id: user.id,
+        judul: $("photoTitle").value.trim(),
+        keterangan: $("photoDescription").value.trim() || null,
+        tanggal_kegiatan: $("photoDate").value || null,
+        storage_path: path,
+        status: "pending"
+      };
+      const { error: insertError } = await db.from("foto_kegiatan").insert(record);
+      if (insertError) {
+        await db.storage.from(BUCKET_NAME).remove([path]);
+        button.disabled = false;
+        return showMessage("uploadMessage", "File terunggah tetapi data foto gagal disimpan: " + insertError.message, "error");
+      }
+
+      $("uploadForm").reset();
+      showMessage("uploadMessage", "Foto berhasil dikirim dan sekarang menunggu persetujuan admin.", "success");
+      button.disabled = false;
+      await refreshAccount();
+    });
+
+    // Delegasi klik untuk tombol persetujuan dan penghapusan di dashboard.
+    document.addEventListener("click", async (event) => {
+      const target = event.target.closest("button");
+      if (!target || !db) return;
+      if (target.dataset.managerApprove) await updateManagerStatus(target.dataset.managerApprove, "approved");
+      if (target.dataset.managerReject) await updateManagerStatus(target.dataset.managerReject, "rejected");
+      if (target.dataset.photoApprove) await updatePhotoStatus(target.dataset.photoApprove, "approved");
+      if (target.dataset.photoReject) await updatePhotoStatus(target.dataset.photoReject, "rejected");
+      if (target.dataset.photoDelete) await deletePhoto(target.dataset.photoDelete, target.dataset.photoPath);
+    });
+
+    if (db) {
+      db.auth.onAuthStateChange(() => {
+        // Tunda pemanggilan query agar tidak berjalan di dalam callback auth.
+        setTimeout(() => refreshAccount(), 0);
+      });
+      loadPublicGallery();
+      refreshAccount();
+    } else {
+      $("publicGallery").innerHTML = '<div class="empty-state">Layanan galeri belum dapat dimuat. Periksa koneksi internet dan pustaka Supabase.</div>';
+      showMessage("loginMessage", "Pustaka Supabase belum berhasil dimuat.", "error");
+    }
+  </script>
+</body>
+</html>
